@@ -49,6 +49,7 @@
     justify-content:center;
     padding:64px 16px 120px;
     min-height:100vh;
+    touch-action:manipulation;
   }
   .feed{width:680px; max-width:100%;}
 
@@ -361,6 +362,7 @@
   <div class="check"><input type="checkbox" id="p-floaters" checked><label for="p-floaters" style="margin:0;color:#e4e6eb">Floating reactions</label></div>
   <div class="hint">
     Shortcuts: <kbd>E</kbd> editor &nbsp; <kbd>D</kbd> theme &nbsp; <kbd>R</kbd> replay &nbsp; <kbd>F</kbd> floaters &nbsp; <kbd>Esc</kbd> close<br>
+    On a phone: double-tap the page to open or close this editor.<br>
     The editor is hidden by default and never appears in your recording.
   </div>
 </aside>
@@ -539,6 +541,22 @@
                 if(state.floaters) burst(); else clearInterval(spawnTimer); break;
       case "escape": els.panel.classList.remove("open"); break;
     }
+  });
+
+  /* Double-tap anywhere on the page toggles the editor (for phones, no keyboard) */
+  var lastTap = 0, lastX = 0, lastY = 0;
+  document.addEventListener("touchend", function(e){
+    if(e.changedTouches.length !== 1) return;
+    if(e.target.closest(".panel")) return;
+    var t = e.changedTouches[0], now = Date.now();
+    if(now - lastTap < 300 && Math.hypot(t.clientX - lastX, t.clientY - lastY) < 40){
+      els.panel.classList.toggle("open");
+      lastTap = 0;
+    } else { lastTap = now; lastX = t.clientX; lastY = t.clientY; }
+  });
+  document.addEventListener("dblclick", function(e){
+    if(e.target.closest(".panel")) return;
+    els.panel.classList.toggle("open");
   });
 
   /* ---------- Init ---------- */
